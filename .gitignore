@@ -1,0 +1,11 @@
+# Compiled class files
+out/
+*.class
+
+# IntelliJ IDEA workspace files
+.idea/
+*.iml
+
+# OS & Temp files
+.DS_Store
+Thumbs.db
