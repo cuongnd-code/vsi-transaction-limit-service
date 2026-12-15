@@ -1,0 +1,5 @@
+# File cấu hình mẫu (được đẩy lên GitHub - KHÔNG chứa mật khẩu thật)
+# Copy file này thành "db.properties" và điền thông tin máy local của bạn.
+db.url=jdbc:postgresql://localhost:5432/postgres?currentSchema=trading_management
+db.user=postgres
+db.password=YOUR_DB_PASSWORD_HERE

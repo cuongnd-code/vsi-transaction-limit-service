@@ -2,6 +2,9 @@
 out/
 *.class
 
+# Local sensitive configuration (KHÔNG ĐƯỢC push mật khẩu lên Git!)
+db.properties
+
 # IntelliJ IDEA workspace files
 .idea/
 *.iml
