@@ -1,7 +1,7 @@
 package com.vsi.constant;
 
 /**
- * Lớp hằng số dùng chung chuẩn Clean Code / SonarQube:
+ * Lớp hằng số dùng chung chuẩn :
  * - final class (không cho kế thừa)
  * - private constructor (không cho khởi tạo đối tượng)
  * - Tập trung toàn bộ hằng số nghiệp vụ, thông báo lỗi, tên khóa cấu hình (tránh Magic Strings).
@@ -15,7 +15,6 @@ public final class AppConstants {
 
     // Kết quả kiểm tra điều kiện từ Stored Procedure
     public static final String RESULT_PASS = "Pass";
-    public static final String RESULT_FAIL = "Fail";
 
     // Kết quả xử lý đặt lệnh
     public static final String ORDER_APPROVED = "Yes, Tạo Lệnh";
