@@ -10,26 +10,42 @@ import java.sql.SQLException;
 import java.sql.Types;
 import java.time.LocalDate;
 
-
-@SuppressWarnings({"SqlResolve", "SqlNoDataSourceInspection"})
+/**
+ * Triển khai tầng Repository giao tiếp trực tiếp với PostgreSQL qua JDBC CallableStatement.
+ * Tuân thủ Clean Code:
+ * - Không hardcode Magic Numbers (1, 2, 3, 4) -> đặt hằng số vị trí tham số rõ nghĩa.
+ * - Dùng try-with-resources (không có catch) để tự động đóng Connection/Statement
+ *   chống rò rỉ kết nối (Connection Leak) và throws SQLException lên tầng trên.
+ */
 public class TransactionLimitRepositoryImpl implements ITransactionLimitRepository {
 
     private static final String CALL_CHECK_EXPIRY_DATE       = "CALL sp_check_expiry_date(?, ?, ?)";
     private static final String CALL_CHECK_TRANSACTION_LIMIT = "CALL sp_check_transaction_limit(?, ?, ?)";
     private static final String CALL_CREATE_TRADING_ORDER    = "CALL sp_create_trading_order(?, ?, ?, ?)";
 
+    // Vị trí tham số cho sp_check_expiry_date & sp_check_transaction_limit
+    private static final int PARAM_CHECK_CIF    = 1;
+    private static final int PARAM_CHECK_VALUE  = 2;
+    private static final int PARAM_CHECK_RESULT = 3;
+
+    // Vị trí tham số cho sp_create_trading_order
+    private static final int PARAM_ORDER_CODE   = 1;
+    private static final int PARAM_ORDER_CIF    = 2;
+    private static final int PARAM_ORDER_AMOUNT = 3;
+    private static final int PARAM_ORDER_DATE   = 4;
+
     @Override
     public String callCheckExpiryDate(String cif, LocalDate orderDate) throws SQLException {
         try (Connection conn = DatabaseConnection.getConnection();
              CallableStatement cstmt = conn.prepareCall(CALL_CHECK_EXPIRY_DATE)) {
 
-            cstmt.setString(1, cif);
-            cstmt.setObject(2, orderDate, Types.DATE);
-            cstmt.setNull(3, Types.VARCHAR);
-            cstmt.registerOutParameter(3, Types.VARCHAR);
+            cstmt.setString(PARAM_CHECK_CIF, cif);
+            cstmt.setObject(PARAM_CHECK_VALUE, orderDate, Types.DATE);
+            cstmt.setNull(PARAM_CHECK_RESULT, Types.VARCHAR);
+            cstmt.registerOutParameter(PARAM_CHECK_RESULT, Types.VARCHAR);
 
             cstmt.execute();
-            return cstmt.getString(3);
+            return cstmt.getString(PARAM_CHECK_RESULT);
         }
     }
 
@@ -38,13 +54,13 @@ public class TransactionLimitRepositoryImpl implements ITransactionLimitReposito
         try (Connection conn = DatabaseConnection.getConnection();
              CallableStatement cstmt = conn.prepareCall(CALL_CHECK_TRANSACTION_LIMIT)) {
 
-            cstmt.setString(1, cif);
-            cstmt.setBigDecimal(2, amount);
-            cstmt.setNull(3, Types.VARCHAR);
-            cstmt.registerOutParameter(3, Types.VARCHAR);
+            cstmt.setString(PARAM_CHECK_CIF, cif);
+            cstmt.setBigDecimal(PARAM_CHECK_VALUE, amount);
+            cstmt.setNull(PARAM_CHECK_RESULT, Types.VARCHAR);
+            cstmt.registerOutParameter(PARAM_CHECK_RESULT, Types.VARCHAR);
 
             cstmt.execute();
-            return cstmt.getString(3);
+            return cstmt.getString(PARAM_CHECK_RESULT);
         }
     }
 
@@ -53,10 +69,10 @@ public class TransactionLimitRepositoryImpl implements ITransactionLimitReposito
         try (Connection conn = DatabaseConnection.getConnection();
              CallableStatement cstmt = conn.prepareCall(CALL_CREATE_TRADING_ORDER)) {
 
-            cstmt.setString(1, orderCode);
-            cstmt.setString(2, cif);
-            cstmt.setBigDecimal(3, amount);
-            cstmt.setObject(4, orderDate, Types.DATE);
+            cstmt.setString(PARAM_ORDER_CODE, orderCode);
+            cstmt.setString(PARAM_ORDER_CIF, cif);
+            cstmt.setBigDecimal(PARAM_ORDER_AMOUNT, amount);
+            cstmt.setObject(PARAM_ORDER_DATE, orderDate, Types.DATE);
 
             cstmt.execute();
         }
